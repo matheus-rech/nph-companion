@@ -44,6 +44,29 @@ final class SmokeTests: XCTestCase {
         return ok
     }
 
+    /// XCUITest does not auto-scroll inside WKWebView: nudge the page until the element is hittable.
+    /// Keeps the target away from the sticky header (top) and the tab bar (bottom).
+    private func scrollIntoView(_ e: XCUIElement, maxSwipes: Int = 12) {
+        guard e.waitForExistence(timeout: 10) else { return }
+        let screen = app.windows.firstMatch.frame
+        let safeTop = screen.minY + 110, safeBottom = screen.maxY - 130
+        for _ in 0..<maxSwipes {
+            let f = e.frame
+            if e.isHittable && f.midY > safeTop && f.midY < safeBottom { return }
+            let start = web.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
+            let delta: CGFloat = f.midY >= safeBottom ? -260 : (f.midY <= safeTop ? 260 : -120)
+            let end = start.withOffset(CGVector(dx: 0, dy: delta))
+            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0.1)
+            usleep(250_000)
+        }
+    }
+
+    private func tap(_ e: XCUIElement, _ what: String) {
+        scrollIntoView(e)
+        XCTAssertTrue(e.exists, "tap target exists: \(what)")
+        e.tap()
+    }
+
     /// Bottom tab bar: scrollable horizontally; later tabs may be off-screen.
     private func openTab(_ name: String) {
         let tab = web.buttons.containing(NSPredicate(format: "label CONTAINS[c] %@", name)).firstMatch
@@ -72,38 +95,41 @@ final class SmokeTests: XCTestCase {
         XCTAssertFalse(plugin.label.contains("not registered"), "plugin must be registered: \(plugin.label)")
 
         // 3. simulated patients + a new patient
-        button("Load simulated patients").tap()
+        tap(button("Load simulated patients"), "Load simulated patients")
         waitFor(text(containing: "Loaded 4 patients"), 15, "simulated patients loaded")
         let code = web.textFields.containing(NSPredicate(format: "placeholderValue == %@", "e.g. NPH-014")).firstMatch
         waitFor(code, 10, "patient code field")
+        scrollIntoView(code)
         code.tap()
         code.typeText("CI-001")
-        web.tap() // dismiss keyboard focus
-        button("Add and select").tap()
+        if app.keyboards.buttons["Return"].exists { app.keyboards.buttons["Return"].tap() }
+        else if app.keyboards.buttons["return"].exists { app.keyboards.buttons["return"].tap() }
+        else if app.toolbars.buttons["Done"].exists { app.toolbars.buttons["Done"].tap() }
+        tap(button("Add and select"), "Add and select")
         waitFor(text(containing: "CI-001"), 15, "patient selected in header")
         shot("patient-created")
 
         // 4. brain4care demo
         openTab("brain4care")
         waitFor(button("Demo reduced compliance"), 15, "brain4care page")
-        button("Demo reduced compliance").tap()
+        tap(button("Demo reduced compliance"), "Demo reduced compliance")
         waitFor(text(containing: "Waveform analysis"), 20, "waveform analysed")
         shot("brain4care-demo")
 
         // 5. gait demo + native Start/Stop path (no sensors on the simulator -> graceful message)
         openTab("Gait TUG")
         waitFor(button("Load demo recording"), 15, "gait page")
-        button("Load demo recording").tap()
+        tap(button("Load demo recording"), "Load demo recording")
         waitFor(text(containing: "TUG time"), 20, "demo TUG analysed")
         shot("gait-demo-result")
-        button("Discard").tap()
+        tap(button("Discard"), "Discard")
         waitFor(button("Start TUG recording"), 10, "start button back")
-        button("Start TUG recording").tap()
+        tap(button("Start TUG recording"), "Start TUG recording")
         let stop = button("Stop")
         if stop.waitForExistence(timeout: 12) {
             sleep(3)
             shot("gait-recording")
-            stop.tap()
+            tap(stop, "Stop")
             let result = text(containing: "TUG time")
             let noData = text(containing: "No motion data")
             let gotOutcome = result.waitForExistence(timeout: 15) || noData.waitForExistence(timeout: 2)
