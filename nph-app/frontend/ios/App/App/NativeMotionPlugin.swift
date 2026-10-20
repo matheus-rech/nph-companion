@@ -23,6 +23,13 @@ import UIKit
 /// Output follows the DOM `DeviceMotionEvent` convention the analysis already expects:
 /// `accelerationIncludingGravity` in m/s² (sign opposite to CoreMotion's g-units) and
 /// `rotationRate` in deg/s (x=beta, y=gamma, z=alpha), timestamps in seconds from `start()`.
+/// CMSensorDataList only offers Objective-C fast enumeration; give it a Swift `Sequence` so the
+/// recorded samples can be iterated with `for case let … as CMRecordedAccelerometerData`.
+extension CMSensorDataList: Sequence {
+    public typealias Iterator = NSFastEnumerationIterator
+    public func makeIterator() -> NSFastEnumerationIterator { NSFastEnumerationIterator(self) }
+}
+
 @objc(NativeMotionPlugin)
 public class NativeMotionPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "NativeMotionPlugin"
@@ -108,7 +115,7 @@ public class NativeMotionPlugin: CAPPlugin, CAPBridgedPlugin {
         let recorderOn = CMSensorRecorder.isAccelerometerRecordingAvailable()
         if recorderOn {
             // Background safety net (accelerometer only). Asks for Motion & Fitness permission the first time.
-            recorder.recordAccelerometer(for: maxSeconds + 10)
+            recorder.recordAccelerometer(forDuration: maxSeconds + 10)
         }
 
         motion.deviceMotionUpdateInterval = 1.0 / hz
