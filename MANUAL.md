@@ -225,7 +225,16 @@ no host (fonte da verdade: `/root/fleet-guards/bridges.desejadas.conf`, linha
      `analyzeTug`. Texto do protocolo corrigido ("screen off is fine" era falso). Também: botão
      Start reaparece após gravação sem dados; `requestPermission()` do Chromium que responde
      'prompt' não bloqueia mais a gravação (Android). 14 testes novos; e2e WebKit/Chromium com
-     bridge falsa. Falta compilar o Swift (Mac/CI macOS) e testar no bolso.
+     bridge falsa.
+  8. **CI iOS no GitHub Actions (macOS) — 2026-10-20.** Repo privado `matheus-rech/nph-companion`
+     (este diretório é a raiz). `.github/workflows/ios.yml`: build do app + alvo `AppUITests`
+     (XCUITest, `SmokeTests.swift`) no simulador iPhone 16 / iOS 26.2, gravação de tela
+     (`smoke.mp4`), screenshots por passo e `.app` como artefato `ios-simulator-smoke`. O
+     primeiro ciclo de CI achou e corrigiu: 2 nomes de API do CoreMotion no plugin; o plugin
+     **não estava registrado** (o template Capacitor 8 cria `CAPBridgeViewController()` no
+     `SceneDelegate`, ignorando o storyboard — registro movido para lá); e dois detalhes do
+     teste de UI. Run verde: smoke test de ~95 s em todas as abas. Falta: teste no bolso em
+     iPhone físico e TestFlight.
   3. **Save das linhas do PDF brain4care sem feedback nem dedup.** Toque duplo criava registros
      duplicados. Agora a linha mostra "saved" (desabilitada) após salvar, bloqueia cliques
      concorrentes e reconhece linhas já salvas no histórico (mesma fase, posição, P2/P1, TTP e

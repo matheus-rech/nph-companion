@@ -96,8 +96,34 @@ mode entitlement is required.
    PNG/JPEG photos work. If needed, loosen `accept` on the Imaging page.
 5. `UIRequiredDeviceCapabilities: armv7` is Capacitor's default; harmless on modern devices.
 
-## Next step: CI build on GitHub Actions (macOS runner)
+## CI: build + simulator smoke test (GitHub Actions, macOS) — in place since 2026-10-20
 
-A `macos-15` job can run `npm ci && npm run ios:build`, `xcodebuild -scheme App -sdk iphonesimulator`
-and an XCUITest smoke flow, uploading the `.app` and a screen recording as artifacts, without an
-Apple account. Signing for TestFlight needs the Developer Program certificate/profile as secrets.
+Workflow `.github/workflows/ios.yml` (repo `matheus-rech/nph-companion`, private), runs on
+`macos-15` (Xcode 16.4) on every push touching `nph-app/frontend/**`, or manually:
+
+1. `npm ci && npm test && npm run ios:check` (web tests, Vite build, `cap sync`, scaffold checks).
+2. Picks the newest available iPhone simulator (currently iPhone 16, iOS 26.2) and boots it.
+3. `xcodebuild build-for-testing` of the `App` scheme (App + `AppUITests`), unsigned.
+4. Starts `simctl io recordVideo`, runs `xcodebuild test-without-building`
+   (`AppUITests/SmokeTests.swift`), stops the recording.
+5. Uploads one artifact, `ios-simulator-smoke`: `smoke.mp4` (full screen recording),
+   `NPH-Companion-simulator.app.zip` (drag onto any simulator), `smoke.xcresult.zip`,
+   `screenshots/` (one PNG per step, exported from the result bundle) and both xcodebuild logs.
+
+The smoke test (≈ 95 s) launches the shell, asserts the **NativeMotion plugin is registered**
+(diagnostic line on the Patients page), loads the simulated patients, creates a patient, runs the
+brain4care demo waveform and the gait demo, exercises Start → Stop on the gait recorder (the
+simulator has no motion hardware: the app must fall back and show "No motion data received"), and
+opens Imaging, Urinary, Cognition, Tap Test, Decision, Report and Stats, attaching a screenshot at
+each step. XCUITest drives the web content through the accessibility tree; it does not auto-scroll
+inside WKWebView, so the test scrolls elements into view itself.
+
+What the first CI runs caught (none of it was visible from Linux): two CoreMotion API-name errors
+in the Swift plugin; **the plugin was not actually registered** — this Capacitor 8 template builds
+`CAPBridgeViewController()` in `SceneDelegate` and ignores the storyboard class, so the
+registration had to move there; and a keyboard "return" that focused the next `<select>` and made
+its native picker swallow the following tap.
+
+Still to do on a physical iPhone: pocket test of the proximity blanking and of the background
+recorder (`IOS.md` → Known limits), then TestFlight (Apple Developer Program + signing secrets in
+the repo).
