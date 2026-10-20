@@ -20,7 +20,8 @@ for (const f of ['NativeMotionPlugin.swift', 'MainViewController.swift']) {
   must(existsSync(`ios/App/App/${f}`), `${f} present`)
   must(pbx.includes(`${f} in Sources`), `${f} compiled by the App target (pbxproj)`)
 }
-must(readFileSync('ios/App/App/Base.lproj/Main.storyboard', 'utf8').includes('customClass="MainViewController"'), 'Main.storyboard uses MainViewController (registers NativeMotion)')
+must(readFileSync('ios/App/App/Base.lproj/Main.storyboard', 'utf8').includes('customClass="MainViewController"'), 'Main.storyboard uses MainViewController')
+must(readFileSync('ios/App/App/SceneDelegate.swift', 'utf8').includes('rootViewController = MainViewController()'), 'SceneDelegate instantiates MainViewController (this is what actually registers NativeMotion at runtime)')
 
 // UI smoke test target + shared scheme used by CI
 must(existsSync('ios/App/AppUITests/SmokeTests.swift'), 'AppUITests/SmokeTests.swift present')
