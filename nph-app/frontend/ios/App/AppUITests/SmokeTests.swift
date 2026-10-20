@@ -143,7 +143,7 @@ final class SmokeTests: XCTestCase {
         shot("gait-after-stop")
 
         // 6. remaining tabs render
-        openTab("Imaging");   waitFor(button("Choose file"), 15, "imaging page");            shot("imaging")
+        openTab("Imaging");   waitFor(text(containing: "Load a CT or MRI slice"), 15, "imaging page"); shot("imaging")
         openTab("Urinary");   waitFor(text(containing: "Incontinence"), 15, "urinary page");  shot("urinary")
         openTab("Cognition"); waitFor(text(containing: "Cognitive battery"), 15, "cognition"); shot("cognition")
         openTab("Tap Test");  waitFor(text(containing: "Tap test"), 15, "tap test page");     shot("taptest")
