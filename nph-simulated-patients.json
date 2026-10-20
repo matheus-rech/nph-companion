@@ -1,0 +1,621 @@
+{
+  "patients": [
+    {
+      "code": "SIM-01",
+      "sex": "F",
+      "birthYear": 1949,
+      "notes": "brain4care yellow (P2/P1 1.3), no specific symptoms. Referred for compliance only — not sent for imaging.",
+      "createdAt": 1789459200000
+    },
+    {
+      "code": "SIM-02",
+      "sex": "M",
+      "birthYear": 1946,
+      "notes": "brain4care red (P2/P1 1.5), full triad (gait + cognition + urinary). Referred for imaging — our tool: positive NPH pattern.",
+      "createdAt": 1789459200000
+    },
+    {
+      "code": "SIM-03",
+      "sex": "F",
+      "birthYear": 1952,
+      "notes": "brain4care yellow (P2/P1 1.3), symptomatic (gait + cognition + urinary). Referred for imaging — our tool: positive NPH pattern.",
+      "createdAt": 1789459200000
+    },
+    {
+      "code": "SIM-04",
+      "sex": "M",
+      "birthYear": 1944,
+      "notes": "brain4care green (P2/P1 1.0), asymptomatic, follow up. Not sent for imaging.",
+      "createdAt": 1789459200000
+    }
+  ],
+  "records": [
+    {
+      "patientCode": "SIM-01",
+      "kind": "icp",
+      "phase": "pre_tap_test",
+      "createdAt": 1789894800000,
+      "payload": {
+        "source": "manual",
+        "position": "lying",
+        "p2p1": 1.3,
+        "ttp": 0.22,
+        "status": "borderline",
+        "interpretation": "P2/P1 1.2–1.4: borderline / mildly reduced compliance. In iNPH a P2/P1 above ~1.0, especially lying, was associated with a positive tap test.",
+        "durationMin": 5,
+        "notes": "brain4care report: yellow (P2/P1 1.3)"
+      }
+    },
+    {
+      "patientCode": "SIM-02",
+      "kind": "icp",
+      "phase": "pre_tap_test",
+      "createdAt": 1789894800000,
+      "payload": {
+        "source": "manual",
+        "position": "lying",
+        "p2p1": 1.5,
+        "ttp": 0.28,
+        "status": "reduced",
+        "interpretation": "P2-dominant pulse (P2/P1 ≥ 1.4): reduced intracranial compliance.",
+        "durationMin": 5,
+        "notes": "brain4care report: red (P2/P1 1.5) · symptomatic"
+      }
+    },
+    {
+      "patientCode": "SIM-02",
+      "kind": "gait",
+      "phase": "pre_tap_test",
+      "createdAt": 1789894800000,
+      "payload": {
+        "ok": true,
+        "totalTimeS": 21.62,
+        "phases": [
+          {
+            "name": "sit_to_stand",
+            "start": 2.1,
+            "end": 3.22,
+            "duration": 1.12
+          },
+          {
+            "name": "walk_out",
+            "start": 3.22,
+            "end": 9.04,
+            "duration": 5.82
+          },
+          {
+            "name": "turn_1",
+            "start": 9.04,
+            "end": 12.56,
+            "duration": 3.52
+          },
+          {
+            "name": "walk_back",
+            "start": 12.56,
+            "end": 18.58,
+            "duration": 6.02
+          },
+          {
+            "name": "turn_2",
+            "start": 18.58,
+            "end": 21.8,
+            "duration": 3.22
+          },
+          {
+            "name": "sit_down",
+            "start": 22.52,
+            "end": 23.72,
+            "duration": 1.2
+          }
+        ],
+        "stepsTotal": 21,
+        "cadence": 65.3,
+        "stepTimeCv": 2.8,
+        "turn1Steps": 4,
+        "turn2Steps": 3,
+        "turn1DurationS": 3.52,
+        "turn2DurationS": 3.22,
+        "sitToStandS": 1.12,
+        "walkOutS": 5.82,
+        "walkBackS": 6.02,
+        "sitDownS": 1.2,
+        "gaitSpeedMs": 0.52,
+        "strideRegularity": 0.95,
+        "walkwayM": 3,
+        "sampleRateHz": 100,
+        "durationS": 25.8,
+        "flags": [],
+        "indicators": {
+          "tug_over_12s_fall_risk": true,
+          "tug_over_13_5s_high_fall_risk": true,
+          "en_bloc_turning": true,
+          "low_cadence_under_100": true,
+          "slow_gait_under_0_8_m_s": true,
+          "high_step_variability_cv_over_10": false
+        },
+        "series": {
+          "t": [],
+          "theta": [],
+          "yaw": [],
+          "step": [],
+          "stepTimes": [
+            4.18,
+            5.04,
+            5.96,
+            6.84,
+            7.72,
+            8.6,
+            9.44,
+            10.36,
+            11.26,
+            12.14,
+            13.02,
+            13.92,
+            14.76,
+            15.66,
+            16.56,
+            17.42,
+            18.3,
+            19.2,
+            20.12,
+            20.96,
+            21.86
+          ]
+        }
+      }
+    },
+    {
+      "patientCode": "SIM-02",
+      "kind": "cognition",
+      "phase": "pre_tap_test",
+      "createdAt": 1789894800000,
+      "payload": {
+        "raw": {
+          "tmt": {
+            "tmtAS": 60,
+            "tmtBS": 210,
+            "errorsA": 0,
+            "errorsB": 2
+          },
+          "reactionTime": {
+            "medianRtMs": 640,
+            "sdMs": 120,
+            "lapses": 4,
+            "trials": 30
+          },
+          "oneBack": {
+            "hits": 6,
+            "misses": 4,
+            "falseAlarms": 4,
+            "correctRejections": 22,
+            "medianRtMs": 780,
+            "accuracy": 0.6
+          },
+          "fluency": {
+            "phonemicWords": 8,
+            "semanticWords": 12,
+            "letter": "R",
+            "category": "animals"
+          },
+          "digitSpan": {
+            "forward": 4,
+            "backward": 3
+          },
+          "scales": {
+            "mmse": 22,
+            "moca": 21,
+            "fab": 13,
+            "inphgsGait": 3,
+            "inphgsCognition": 2,
+            "inphgsUrinary": 2
+          }
+        },
+        "scored": {
+          "tmt": {
+            "tmtAS": 60,
+            "tmtBS": 210,
+            "bMinusAS": 150,
+            "bOverA": 3.5,
+            "errorsA": 0,
+            "errorsB": 2,
+            "tmtAOver150sImpaired": false,
+            "tmtBOver300sImpaired": false
+          },
+          "oneBack": {
+            "dPrime": 1.2,
+            "medianRtMs": 780,
+            "accuracy": 0.6
+          },
+          "reactionTime": {
+            "medianRtMs": 640,
+            "lapses": 4,
+            "sdMs": 120
+          },
+          "fluency": {
+            "phonemicWords": 8,
+            "semanticWords": 12,
+            "semanticUnder15Impaired": true
+          },
+          "digitSpan": {
+            "forward": 4,
+            "backward": 3
+          },
+          "scales": {
+            "mmse": 22,
+            "moca": 21,
+            "fab": 13,
+            "inphgsGait": 3,
+            "inphgsCognition": 2,
+            "inphgsUrinary": 2,
+            "inphgsTotal": 7,
+            "mmseUnder24": true,
+            "mocaUnder26": true
+          }
+        }
+      }
+    },
+    {
+      "patientCode": "SIM-02",
+      "kind": "urinary",
+      "phase": "pre_tap_test",
+      "createdAt": 1789894800000,
+      "payload": {
+        "urgencyGrade": 2,
+        "daytimeVoidingPerDay": 9,
+        "nocturiaPerNight": 2,
+        "incontinenceType": "urge",
+        "incontinenceFrequency": 2,
+        "hesitancy": 1,
+        "weakStream": false,
+        "incompleteEmptying": false,
+        "retentionOverflow": false,
+        "catheterUse": false,
+        "recurrentUti": false,
+        "bladderAffectingMeds": false,
+        "notes": "",
+        "inphgsUrinarySuggested": 2
+      }
+    },
+    {
+      "patientCode": "SIM-02",
+      "kind": "imaging",
+      "phase": "pre_tap_test",
+      "createdAt": 1789894800000,
+      "payload": {
+        "manual": {
+          "evansIndex": 0.38,
+          "callosalAngleDeg": 48,
+          "temporalHornMm": 8.5
+        },
+        "rule": {
+          "probability": 0.804,
+          "category": "high likelihood of NPH pattern",
+          "points": 5,
+          "maxPoints": 8,
+          "contributions": [
+            {
+              "feature": "Evans index",
+              "value": 0.38,
+              "points": 2,
+              "rule": "> 0.30 ventriculomegaly; > 0.36 strongly associated with shunt selection"
+            },
+            {
+              "feature": "Callosal angle",
+              "value": 48,
+              "points": 2,
+              "rule": "< 90 deg supports iNPH; <= 71 deg 95% specific"
+            },
+            {
+              "feature": "Temporal horn width (mm)",
+              "value": 8.5,
+              "points": 1,
+              "rule": ">= 7 mm 95% specific (Radscale)"
+            }
+          ],
+          "caveats": [
+            "Missing features: Ventricle/brain area ratio, Sylvian/convexity CSF ratio (DESH). Add a coronal slice (callosal angle, DESH) and temporal horn width for a complete score.",
+            "Imaging supports, but does not establish, the diagnosis. Correlate with gait, cognition and CSF dynamics."
+          ]
+        },
+        "server": null,
+        "fileName": "",
+        "plane": "auto",
+        "sequence": "auto"
+      }
+    },
+    {
+      "patientCode": "SIM-03",
+      "kind": "icp",
+      "phase": "pre_tap_test",
+      "createdAt": 1789894800000,
+      "payload": {
+        "source": "manual",
+        "position": "lying",
+        "p2p1": 1.3,
+        "ttp": 0.22,
+        "status": "borderline",
+        "interpretation": "P2/P1 1.2–1.4: borderline / mildly reduced compliance. In iNPH a P2/P1 above ~1.0, especially lying, was associated with a positive tap test.",
+        "durationMin": 5,
+        "notes": "brain4care report: yellow (P2/P1 1.3) · symptomatic"
+      }
+    },
+    {
+      "patientCode": "SIM-03",
+      "kind": "gait",
+      "phase": "pre_tap_test",
+      "createdAt": 1789894800000,
+      "payload": {
+        "ok": true,
+        "totalTimeS": 18.88,
+        "phases": [
+          {
+            "name": "sit_to_stand",
+            "start": 2.1,
+            "end": 3.26,
+            "duration": 1.16
+          },
+          {
+            "name": "walk_out",
+            "start": 3.26,
+            "end": 8.26,
+            "duration": 5
+          },
+          {
+            "name": "turn_1",
+            "start": 8.26,
+            "end": 11.28,
+            "duration": 3.02
+          },
+          {
+            "name": "walk_back",
+            "start": 11.28,
+            "end": 16.36,
+            "duration": 5.08
+          },
+          {
+            "name": "turn_2",
+            "start": 16.36,
+            "end": 19.16,
+            "duration": 2.8
+          },
+          {
+            "name": "sit_down",
+            "start": 19.8,
+            "end": 20.98,
+            "duration": 1.18
+          }
+        ],
+        "stepsTotal": 21,
+        "cadence": 76.2,
+        "stepTimeCv": 3.8,
+        "turn1Steps": 4,
+        "turn2Steps": 4,
+        "turn1DurationS": 3.02,
+        "turn2DurationS": 2.8,
+        "sitToStandS": 1.16,
+        "walkOutS": 5,
+        "walkBackS": 5.08,
+        "sitDownS": 1.18,
+        "gaitSpeedMs": 0.6,
+        "strideRegularity": 0.94,
+        "walkwayM": 3,
+        "sampleRateHz": 100,
+        "durationS": 23.08,
+        "flags": [],
+        "indicators": {
+          "tug_over_12s_fall_risk": true,
+          "tug_over_13_5s_high_fall_risk": true,
+          "en_bloc_turning": true,
+          "low_cadence_under_100": true,
+          "slow_gait_under_0_8_m_s": true,
+          "high_step_variability_cv_over_10": false
+        },
+        "series": {
+          "t": [],
+          "theta": [],
+          "yaw": [],
+          "step": [],
+          "stepTimes": [
+            3.76,
+            4.54,
+            5.36,
+            6.12,
+            6.92,
+            7.68,
+            8.46,
+            9.28,
+            10.06,
+            10.82,
+            11.62,
+            12.42,
+            13.2,
+            14.02,
+            14.78,
+            15.6,
+            16.38,
+            17.14,
+            17.96,
+            18.76,
+            19.46
+          ]
+        }
+      }
+    },
+    {
+      "patientCode": "SIM-03",
+      "kind": "cognition",
+      "phase": "pre_tap_test",
+      "createdAt": 1789894800000,
+      "payload": {
+        "raw": {
+          "tmt": {
+            "tmtAS": 45,
+            "tmtBS": 160,
+            "errorsA": 0,
+            "errorsB": 1
+          },
+          "reactionTime": {
+            "medianRtMs": 560,
+            "sdMs": 90,
+            "lapses": 2,
+            "trials": 30
+          },
+          "oneBack": {
+            "hits": 8,
+            "misses": 2,
+            "falseAlarms": 2,
+            "correctRejections": 26,
+            "medianRtMs": 640,
+            "accuracy": 0.8
+          },
+          "fluency": {
+            "phonemicWords": 11,
+            "semanticWords": 14,
+            "letter": "R",
+            "category": "animals"
+          },
+          "digitSpan": {
+            "forward": 5,
+            "backward": 4
+          },
+          "scales": {
+            "mmse": 24,
+            "moca": 23,
+            "fab": 15,
+            "inphgsGait": 2,
+            "inphgsCognition": 2,
+            "inphgsUrinary": 1
+          }
+        },
+        "scored": {
+          "tmt": {
+            "tmtAS": 45,
+            "tmtBS": 160,
+            "bMinusAS": 115,
+            "bOverA": 3.56,
+            "errorsA": 0,
+            "errorsB": 1,
+            "tmtAOver150sImpaired": false,
+            "tmtBOver300sImpaired": false
+          },
+          "oneBack": {
+            "dPrime": 2.11,
+            "medianRtMs": 640,
+            "accuracy": 0.8
+          },
+          "reactionTime": {
+            "medianRtMs": 560,
+            "lapses": 2,
+            "sdMs": 90
+          },
+          "fluency": {
+            "phonemicWords": 11,
+            "semanticWords": 14,
+            "semanticUnder15Impaired": true
+          },
+          "digitSpan": {
+            "forward": 5,
+            "backward": 4
+          },
+          "scales": {
+            "mmse": 24,
+            "moca": 23,
+            "fab": 15,
+            "inphgsGait": 2,
+            "inphgsCognition": 2,
+            "inphgsUrinary": 1,
+            "inphgsTotal": 5,
+            "mmseUnder24": false,
+            "mocaUnder26": true
+          }
+        }
+      }
+    },
+    {
+      "patientCode": "SIM-03",
+      "kind": "urinary",
+      "phase": "pre_tap_test",
+      "createdAt": 1789894800000,
+      "payload": {
+        "urgencyGrade": 2,
+        "daytimeVoidingPerDay": 8,
+        "nocturiaPerNight": 1,
+        "incontinenceType": "urge",
+        "incontinenceFrequency": 1,
+        "hesitancy": 0,
+        "weakStream": false,
+        "incompleteEmptying": false,
+        "retentionOverflow": false,
+        "catheterUse": false,
+        "recurrentUti": false,
+        "bladderAffectingMeds": false,
+        "notes": "",
+        "inphgsUrinarySuggested": 1
+      }
+    },
+    {
+      "patientCode": "SIM-03",
+      "kind": "imaging",
+      "phase": "pre_tap_test",
+      "createdAt": 1789894800000,
+      "payload": {
+        "manual": {
+          "evansIndex": 0.34,
+          "callosalAngleDeg": 56,
+          "temporalHornMm": 7
+        },
+        "rule": {
+          "probability": 0.79,
+          "category": "high likelihood of NPH pattern",
+          "points": 4.67,
+          "maxPoints": 8,
+          "contributions": [
+            {
+              "feature": "Evans index",
+              "value": 0.34,
+              "points": 1.67,
+              "rule": "> 0.30 ventriculomegaly; > 0.36 strongly associated with shunt selection"
+            },
+            {
+              "feature": "Callosal angle",
+              "value": 56,
+              "points": 2,
+              "rule": "< 90 deg supports iNPH; <= 71 deg 95% specific"
+            },
+            {
+              "feature": "Temporal horn width (mm)",
+              "value": 7,
+              "points": 1,
+              "rule": ">= 7 mm 95% specific (Radscale)"
+            }
+          ],
+          "caveats": [
+            "Missing features: Ventricle/brain area ratio, Sylvian/convexity CSF ratio (DESH). Add a coronal slice (callosal angle, DESH) and temporal horn width for a complete score.",
+            "Imaging supports, but does not establish, the diagnosis. Correlate with gait, cognition and CSF dynamics."
+          ]
+        },
+        "server": null,
+        "fileName": "",
+        "plane": "auto",
+        "sequence": "auto"
+      }
+    },
+    {
+      "patientCode": "SIM-04",
+      "kind": "icp",
+      "phase": "follow_up",
+      "createdAt": 1790499600000,
+      "payload": {
+        "source": "manual",
+        "position": "lying",
+        "p2p1": 1,
+        "ttp": 0.16,
+        "status": "preserved",
+        "interpretation": "P1-dominant pulse (P2/P1 < 1.2): preserved intracranial compliance.",
+        "durationMin": 5,
+        "notes": "brain4care report: green (P2/P1 1.0) · asymptomatic, follow up"
+      }
+    }
+  ],
+  "exportedAt": "2026-09-27T20:40:39.669Z"
+}

@@ -1,0 +1,126 @@
+import XCTest
+
+/// Simulator smoke test for the NPH Companion iOS shell.
+///
+/// Drives the real web app inside the WKWebView through the accessibility tree, visits every tab,
+/// runs the built-in demos (gait TUG, brain4care waveform), exercises the gait Start/Stop path
+/// (the simulator has no motion sensors, so the app must fail gracefully) and asserts that the
+/// app-local NativeMotion plugin is registered. Each step attaches a screenshot; the CI workflow
+/// records the simulator screen for the whole run.
+final class SmokeTests: XCTestCase {
+    private var app: XCUIApplication!
+    private var web: XCUIElement { app.webViews.firstMatch }
+    private var step = 0
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments += ["-UITests"]
+        app.launch()
+    }
+
+    // MARK: - helpers
+
+    private func shot(_ name: String) {
+        step += 1
+        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        a.name = String(format: "%02d-%@", step, name)
+        a.lifetime = .keepAlways
+        add(a)
+    }
+
+    private func text(containing s: String) -> XCUIElement {
+        web.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", s)).firstMatch
+    }
+
+    private func button(_ s: String) -> XCUIElement {
+        web.buttons.containing(NSPredicate(format: "label CONTAINS[c] %@", s)).firstMatch
+    }
+
+    @discardableResult
+    private func waitFor(_ e: XCUIElement, _ timeout: TimeInterval = 20, _ what: String) -> Bool {
+        let ok = e.waitForExistence(timeout: timeout)
+        XCTAssertTrue(ok, "Expected to find: \(what)")
+        return ok
+    }
+
+    /// Bottom tab bar: scrollable horizontally; later tabs may be off-screen.
+    private func openTab(_ name: String) {
+        let tab = web.buttons.containing(NSPredicate(format: "label CONTAINS[c] %@", name)).firstMatch
+        if !tab.exists || !tab.isHittable {
+            // swipe the tab bar from a tab that is surely visible
+            let anchor = web.buttons.containing(NSPredicate(format: "label CONTAINS[c] %@", "Imaging")).firstMatch
+            if anchor.exists { anchor.swipeLeft() }
+        }
+        XCTAssertTrue(tab.waitForExistence(timeout: 10), "tab \(name) exists")
+        tab.tap()
+    }
+
+    // MARK: - the smoke flow
+
+    func testSmokeEveryTab() throws {
+        // 1. launch
+        waitFor(web, 30, "web view")
+        waitFor(text(containing: "NPH Companion"), 30, "app header")
+        waitFor(button("Load simulated patients"), 30, "Patients page rendered")
+        shot("launch-patients")
+
+        // 2. native plugin registered (Patients -> Analysis server card, native-only diagnostic line)
+        let plugin = text(containing: "NativeMotion plugin:")
+        waitFor(plugin, 15, "NativeMotion diagnostic line")
+        XCTAssertTrue(plugin.label.contains("registered"), "plugin line: \(plugin.label)")
+        XCTAssertFalse(plugin.label.contains("not registered"), "plugin must be registered: \(plugin.label)")
+
+        // 3. simulated patients + a new patient
+        button("Load simulated patients").tap()
+        waitFor(text(containing: "Loaded 4 patients"), 15, "simulated patients loaded")
+        let code = web.textFields.containing(NSPredicate(format: "placeholderValue == %@", "e.g. NPH-014")).firstMatch
+        waitFor(code, 10, "patient code field")
+        code.tap()
+        code.typeText("CI-001")
+        web.tap() // dismiss keyboard focus
+        button("Add and select").tap()
+        waitFor(text(containing: "CI-001"), 15, "patient selected in header")
+        shot("patient-created")
+
+        // 4. brain4care demo
+        openTab("brain4care")
+        waitFor(button("Demo reduced compliance"), 15, "brain4care page")
+        button("Demo reduced compliance").tap()
+        waitFor(text(containing: "Waveform analysis"), 20, "waveform analysed")
+        shot("brain4care-demo")
+
+        // 5. gait demo + native Start/Stop path (no sensors on the simulator -> graceful message)
+        openTab("Gait TUG")
+        waitFor(button("Load demo recording"), 15, "gait page")
+        button("Load demo recording").tap()
+        waitFor(text(containing: "TUG time"), 20, "demo TUG analysed")
+        shot("gait-demo-result")
+        button("Discard").tap()
+        waitFor(button("Start TUG recording"), 10, "start button back")
+        button("Start TUG recording").tap()
+        let stop = button("Stop")
+        if stop.waitForExistence(timeout: 12) {
+            sleep(3)
+            shot("gait-recording")
+            stop.tap()
+            let result = text(containing: "TUG time")
+            let noData = text(containing: "No motion data")
+            let gotOutcome = result.waitForExistence(timeout: 15) || noData.waitForExistence(timeout: 2)
+            XCTAssertTrue(gotOutcome, "Stop must yield a result or the no-data message")
+        } else {
+            // permission refused path must still show a message, not hang
+            waitFor(text(containing: "permission"), 10, "permission message")
+        }
+        shot("gait-after-stop")
+
+        // 6. remaining tabs render
+        openTab("Imaging");   waitFor(button("Choose file"), 15, "imaging page");            shot("imaging")
+        openTab("Urinary");   waitFor(text(containing: "Incontinence"), 15, "urinary page");  shot("urinary")
+        openTab("Cognition"); waitFor(text(containing: "Cognitive battery"), 15, "cognition"); shot("cognition")
+        openTab("Tap Test");  waitFor(text(containing: "Tap test"), 15, "tap test page");     shot("taptest")
+        openTab("Decision");  waitFor(text(containing: "Clinical decision"), 15, "decision"); shot("decision")
+        openTab("Report");    waitFor(text(containing: "Composite report"), 20, "report");    shot("report")
+        openTab("Stats");     waitFor(text(containing: "Journey statistics"), 15, "stats");   shot("stats")
+    }
+}

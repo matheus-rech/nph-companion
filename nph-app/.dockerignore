@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/dev-dist
+**/__pycache__
+**/.pytest_cache
+backend/data
+backend/nph_backend/ml/weights/*.pt
+backend/nph_backend/ml/weights/*.joblib
+.git

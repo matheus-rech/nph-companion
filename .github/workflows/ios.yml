@@ -1,0 +1,149 @@
+name: iOS build + simulator smoke test
+
+on:
+  push:
+    paths: ["nph-app/frontend/**", ".github/workflows/ios.yml"]
+  pull_request:
+    paths: ["nph-app/frontend/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Default analysis server baked into the app (changeable at runtime in Patients -> Analysis server).
+  VITE_API_BASE: https://mmrech-nph-companion-review.hf.space
+  SCHEME: App
+  PROJECT: nph-app/frontend/ios/App/App.xcodeproj
+
+jobs:
+  ios:
+    name: Xcode build, simulator smoke test, recording
+    runs-on: macos-15
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: nph-app/frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: nph-app/frontend/package-lock.json
+
+      - name: Web unit tests, build and Capacitor sync
+        run: |
+          npm ci
+          npm test
+          npm run ios:check
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes | grep -i ios || true
+
+      - name: Pick a simulator
+        id: sim
+        run: |
+          set -euo pipefail
+          # newest available iOS runtime, prefer an iPhone 16 / 15 model
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys,re
+          d=json.load(sys.stdin)["devices"]
+          cands=[]
+          for rt,devs in d.items():
+              if "iOS" not in rt: continue
+              ver=tuple(int(x) for x in re.findall(r"iOS-(\d+)-(\d+)", rt)[0]) if re.findall(r"iOS-(\d+)-(\d+)", rt) else (0,0)
+              for dev in devs:
+                  n=dev["name"]
+                  if dev.get("isAvailable") and n.startswith("iPhone") and "SE" not in n:
+                      pref = 2 if "iPhone 16" in n else 1 if "iPhone 15" in n else 0
+                      pro = 0 if ("Pro" in n or "Plus" in n or "Max" in n) else 1
+                      cands.append((ver,pref,pro,dev["udid"],n,rt))
+          cands.sort(reverse=True)
+          print(cands[0][3]); print(cands[0][4]+" "+cands[0][5], file=sys.stderr)')
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          echo "booted $UDID"
+
+      - name: Resolve Swift packages
+        working-directory: .
+        run: xcodebuild -resolvePackageDependencies -project "$PROJECT" -scheme "$SCHEME" | tail -5
+
+      - name: Build app + UI tests for the simulator
+        working-directory: .
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project "$PROJECT" -scheme "$SCHEME" \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            2>&1 | tee build/xcodebuild-build.log | grep -E "error:|warning: .*NativeMotion|BUILD|Compiling NativeMotion|Compiling MainViewController|Compiling SmokeTests" || true
+          grep -q "BUILD SUCCEEDED" build/xcodebuild-build.log
+
+      - name: Start screen recording
+        run: |
+          mkdir -p build/artifacts
+          xcrun simctl io "${{ steps.sim.outputs.udid }}" recordVideo --codec h264 --force build/artifacts/smoke.mp4 > build/recordVideo.log 2>&1 &
+          echo $! > build/recordVideo.pid
+          sleep 2
+
+      - name: Run the simulator smoke test
+        id: smoke
+        working-directory: .
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
+            -project "$PROJECT" -scheme "$SCHEME" \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build/DerivedData \
+            -resultBundlePath build/artifacts/smoke.xcresult \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 300 \
+            2>&1 | tee build/xcodebuild-test.log | grep -E "Test Case|Test Suite|error:|passed|failed|Executed" || true
+          grep -q "TEST EXECUTE SUCCEEDED\|\*\* TEST SUCCEEDED \*\*" build/xcodebuild-test.log
+
+      - name: Stop screen recording
+        if: always()
+        run: |
+          if [ -f build/recordVideo.pid ]; then kill -INT "$(cat build/recordVideo.pid)" || true; fi
+          sleep 4
+          ls -la build/artifacts || true
+
+      - name: Export screenshots from the result bundle
+        if: always()
+        run: |
+          mkdir -p build/artifacts/screenshots
+          xcrun xcresulttool export attachments --path build/artifacts/smoke.xcresult --output-path build/artifacts/screenshots 2>/dev/null \
+            || xcrun xcresulttool export --type directory --path build/artifacts/smoke.xcresult --output-path build/artifacts/screenshots-legacy 2>/dev/null \
+            || echo "attachment export not available"
+          ls build/artifacts/screenshots | head -40 || true
+
+      - name: Package the .app
+        if: always()
+        run: |
+          APP=$(find build/DerivedData/Build/Products -name "App.app" -path "*iphonesimulator*" -maxdepth 3 | head -1)
+          echo "app: $APP"
+          if [ -n "$APP" ]; then ditto -c -k --keepParent "$APP" build/artifacts/NPH-Companion-simulator.app.zip; fi
+          if [ -d build/artifacts/smoke.xcresult ]; then ditto -c -k --keepParent build/artifacts/smoke.xcresult build/artifacts/smoke.xcresult.zip; rm -rf build/artifacts/smoke.xcresult; fi
+          cp build/xcodebuild-*.log build/artifacts/ || true
+
+      - name: Upload artifacts (app, recording, screenshots, result bundle, logs)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-smoke
+          path: nph-app/frontend/build/artifacts
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Fail the job if the smoke test failed
+        if: steps.smoke.outcome != 'success'
+        run: |
+          echo "::error::Simulator smoke test failed — see the ios-simulator-smoke artifact (smoke.mp4, screenshots, xcodebuild-test.log)"
+          exit 1

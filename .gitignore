@@ -1,0 +1,13 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+nph-app/backend/data/
+nph-app/frontend/build/
+nph-app/frontend/ios/App/App/public/
+nph-app/frontend/ios/App/DerivedData/
+nph-app/frontend/ios/App/xcuserdata/
+*.xcuserstate
+.DS_Store
+.env

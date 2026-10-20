@@ -1,0 +1,13 @@
+services:
+  api:
+    build: ./backend
+    ports: ["8000:8000"]
+    volumes:
+      - nph-data:/data
+      - ./frontend/dist:/srv/frontend/dist:ro   # run `npm run build` in frontend first; the API serves the PWA
+    environment:
+      NPH_DATA_DIR: /data
+      NPH_FRONTEND_DIST: /srv/frontend/dist
+      NPH_CORS_ORIGINS: "*"
+volumes:
+  nph-data:

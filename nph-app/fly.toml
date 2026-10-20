@@ -1,0 +1,27 @@
+# Fly.io: `cd nph-app && fly launch --copy-config --no-deploy && fly volumes create nph_data -s 1 && fly deploy`
+app = "nph-companion"
+primary_region = "gru"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NPH_CORS_ORIGINS = "*"
+  PORT = "8000"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[http_service.checks]]
+  interval = "30s"
+  timeout = "5s"
+  method = "GET"
+  path = "/api/health"
+
+[mounts]
+  source = "nph_data"
+  destination = "/data"

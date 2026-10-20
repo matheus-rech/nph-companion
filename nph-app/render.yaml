@@ -1,0 +1,17 @@
+# Render blueprint: https://render.com/docs/blueprint-spec
+# In the Render dashboard: New > Blueprint > pick this repo. Free tier works (cold start ~30 s).
+services:
+  - type: web
+    name: nph-companion
+    runtime: docker
+    rootDir: nph-app
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: NPH_CORS_ORIGINS
+        value: "*"
+    disk:
+      name: nph-data
+      mountPath: /data
+      sizeGB: 1

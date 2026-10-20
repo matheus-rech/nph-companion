@@ -1,0 +1,18 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+pydicom>=2.4
+pillow>=10.0
+numpy>=1.26
+scipy>=1.11
+scikit-image>=0.22
+scikit-learn>=1.4
+pypdf>=4.2
+sqlmodel>=0.0.16,<0.0.17
+joblib>=1.3
+pytest>=8.0
+httpx>=0.27
+# Optional (deep learning segmentation, DICOM compressed transfer syntaxes)
+# torch>=2.2
+# pylibjpeg>=2.0 pylibjpeg-libjpeg>=2.0 pylibjpeg-openjpeg>=2.0
+# nibabel>=5.0
