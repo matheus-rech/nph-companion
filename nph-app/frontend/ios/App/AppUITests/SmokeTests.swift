@@ -102,9 +102,11 @@ final class SmokeTests: XCTestCase {
         scrollIntoView(code)
         code.tap()
         code.typeText("CI-001")
-        if app.keyboards.buttons["Return"].exists { app.keyboards.buttons["Return"].tap() }
-        else if app.keyboards.buttons["return"].exists { app.keyboards.buttons["return"].tap() }
-        else if app.toolbars.buttons["Done"].exists { app.toolbars.buttons["Done"].tap() }
+        // Dismiss the keyboard without moving focus ("return" would focus the next field, the Sex
+        // <select>, whose native picker then swallows the next tap): tap a static text instead.
+        let heading = text(containing: "New patient")
+        if heading.exists { heading.tap() } else if app.toolbars.buttons["Done"].exists { app.toolbars.buttons["Done"].tap() }
+        usleep(400_000)
         tap(button("Add and select"), "Add and select")
         waitFor(text(containing: "CI-001"), 15, "patient selected in header")
         shot("patient-created")
