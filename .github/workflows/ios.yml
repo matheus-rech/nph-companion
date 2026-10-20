@@ -84,7 +84,7 @@ jobs:
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             2>&1 | tee build/xcodebuild-build.log | grep -E "error:|warning: .*NativeMotion|BUILD|Compiling NativeMotion|Compiling MainViewController|Compiling SmokeTests" || true
-          grep -q "BUILD SUCCEEDED" build/xcodebuild-build.log
+          grep -qE "\*\* (TEST )?BUILD SUCCEEDED \*\*" build/xcodebuild-build.log
 
       - name: Start screen recording
         run: |
