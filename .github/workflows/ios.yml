@@ -16,6 +16,7 @@ env:
   VITE_API_BASE: https://mmrech-nph-companion-review.hf.space
   SCHEME: App
   PROJECT: nph-app/frontend/ios/App/App.xcodeproj
+  BUILD_DIR: ${{ github.workspace }}/nph-app/frontend/build
 
 jobs:
   ios:
@@ -78,13 +79,14 @@ jobs:
         working-directory: .
         run: |
           set -o pipefail
+          mkdir -p "$BUILD_DIR/artifacts"
           xcodebuild build-for-testing \
             -project "$PROJECT" -scheme "$SCHEME" \
             -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
-            -derivedDataPath build/DerivedData \
+            -derivedDataPath "$BUILD_DIR/DerivedData" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            2>&1 | tee build/xcodebuild-build.log | grep -E "error:|warning: .*NativeMotion|BUILD|Compiling NativeMotion|Compiling MainViewController|Compiling SmokeTests" || true
-          grep -qE "\*\* (TEST )?BUILD SUCCEEDED \*\*" build/xcodebuild-build.log
+            2>&1 | tee "$BUILD_DIR/xcodebuild-build.log" | grep -E "error:|warning: .*NativeMotion|BUILD|Compiling NativeMotion|Compiling MainViewController|Compiling SmokeTests" || true
+          grep -qE "\*\* (TEST )?BUILD SUCCEEDED \*\*" "$BUILD_DIR/xcodebuild-build.log"
 
       - name: Start screen recording
         run: |
@@ -102,11 +104,11 @@ jobs:
           xcodebuild test-without-building \
             -project "$PROJECT" -scheme "$SCHEME" \
             -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
-            -derivedDataPath build/DerivedData \
-            -resultBundlePath build/artifacts/smoke.xcresult \
+            -derivedDataPath "$BUILD_DIR/DerivedData" \
+            -resultBundlePath "$BUILD_DIR/artifacts/smoke.xcresult" \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 300 \
-            2>&1 | tee build/xcodebuild-test.log | grep -E "Test Case|Test Suite|error:|passed|failed|Executed" || true
-          grep -q "TEST EXECUTE SUCCEEDED\|\*\* TEST SUCCEEDED \*\*" build/xcodebuild-test.log
+            2>&1 | tee "$BUILD_DIR/xcodebuild-test.log" | grep -E "Test Case|Test Suite|error:|passed|failed|Executed" || true
+          grep -qE "\*\* TEST (EXECUTE )?SUCCEEDED \*\*" "$BUILD_DIR/xcodebuild-test.log"
 
       - name: Stop screen recording
         if: always()
