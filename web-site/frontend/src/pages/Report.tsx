@@ -173,7 +173,7 @@ export default function ReportPage() {
         <table style={{ marginTop: 8 }}><tbody>
           {criteria.map((c) => <tr key={c.label}><td>{c.label}</td><td style={{ width: 90 }}>{c.met === null ? <Badge>not assessed</Badge> : c.met ? <Badge tone="bad">present</Badge> : <Badge tone="good">absent</Badge>}</td></tr>)}
         </tbody></table>
-        <details><summary>How to read these findings</summary><p className="small muted">The feature score is not a probability. Findings describe the recorded assessments and do not establish a diagnosis or a treatment decision.</p></details>
+        <details><summary>How to read these findings</summary><p className="small muted">The feature score summarizes the recorded imaging findings. It is not a probability.</p></details>
         <div className="row no-print"><button onClick={() => window.print()}>Print / PDF</button><button className="secondary" onClick={exportJson}>Export JSON</button></div>
       </Card>
 
@@ -198,7 +198,7 @@ export default function ReportPage() {
         <table><thead><tr><th>Phase</th><th>Stroop inc. RT</th><th>TMT-B</th><th>1-back d′</th><th>Fluency</th><th>MMSE / MoCA</th><th>iNPHGS cognition / total</th></tr></thead><tbody>
           {cog.map((r) => { const s = r!.payload.scored; return <tr key={r!.id}><td>{phaseLabel(r!.phase)}<br /><span className="small muted">{dateStr(r!.createdAt)}</span></td><td>{fmt(s.stroop?.medianRtIncongruentMs as number, 0)}</td><td>{fmt(s.tmt?.tmtBS as number, 0)}</td><td>{fmt(s.oneBack?.dPrime as number, 2)}</td><td>{s.fluency?.phonemicWords ?? '–'}/{s.fluency?.semanticWords ?? '–'}</td><td>{s.scales?.mmse ?? '–'} / {s.scales?.moca ?? '–'}</td><td>{s.scales?.inphgsCognition ?? '–'}/4 · total {s.scales?.inphgsTotal ?? '–'}/12</td></tr> })}
         </tbody></table>
-        {cog.filter(r => r.phase === 'screening').map(r => <p key={`screen-${r.id}`} className="small">Screening {dateStr(r.createdAt)} · cognitive symptom checklist: {r.payload.raw.ad8?.score ?? '–'}/8 (adapted; not validated AD8) · Mini Cog recorded total: {r.payload.raw.miniCog?.total ?? '–'} {r.payload.raw.miniCog?.scoringVersion === 'standard-0-5' ? '/5 (standard score entry)' : '(legacy/unversioned: not interpreted)'} · iNPHGS cognition: {r.payload.scored.scales?.inphgsCognition ?? '–'}/4</p>)}
+        {cog.filter(r => r.phase === 'screening').map(r => <p key={`screen-${r.id}`} className="small">Screening {dateStr(r.createdAt)} · cognitive symptom checklist: {r.payload.raw.ad8?.score ?? '–'}/8 (caregiver checklist) · Mini Cog recorded total: {r.payload.raw.miniCog?.total ?? '–'} {r.payload.raw.miniCog?.scoringVersion === 'standard-0-5' ? '/5 (standard score entry)' : '(legacy/unversioned: not interpreted)'} · iNPHGS cognition: {r.payload.scored.scales?.inphgsCognition ?? '–'}/4</p>)}
         {cogResp && <Alert tone={cogResp.responderExecutive10pct ? 'good' : 'warn'}>Tap test: executive/psychomotor improvement {pct(cogResp.executivePsychomotorImprovementPct)}, mean {pct(cogResp.meanImprovementPct)}</Alert>}
         {!cog.length && <p className="muted small">No cognition data.</p>}
       </Card>

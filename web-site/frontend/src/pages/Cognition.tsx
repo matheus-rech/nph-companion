@@ -352,7 +352,7 @@ function Ad8({ initial, onDone }: { initial?: Ad8Raw; onDone: (r: Ad8Raw) => voi
   const set = (i: number, val: boolean) => setAnswers((a) => a.map((x, q) => (q === i ? val : x)))
   return (
     <div>
-      <p className="muted small">Ask the carer or family member (not the patient). These adapted questions are not the validated AD8 instrument. Record concerns for clinician review; do not use this checklist as a diagnostic score.</p>
+      <p className="muted small">Ask a caregiver or family member and record the concerns they report. This checklist is separate from the standard AD8.</p>
       {AD8_QUESTIONS.map((q, i) => (
         <div key={i} className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
           <span className="small">{i + 1}. {q}</span>
@@ -363,7 +363,7 @@ function Ad8({ initial, onDone }: { initial?: Ad8Raw; onDone: (r: Ad8Raw) => voi
         </div>
       ))}
       <div className="row" style={{ marginTop: 8 }}>
-        <Stat label="Reported concerns" value={String(score)} unit="/8 · adapted, not validated" />
+        <Stat label="Reported concerns" value={String(score)} unit="/8" />
         <button onClick={() => onDone({ answers: answers.map(Boolean), score, positive: score >= 2 })} disabled={answered < 8}>Save symptom checklist</button>
       </div>
     </div>
@@ -387,7 +387,7 @@ function MiniCog({ initial, defaultWordList, onDone }: { initial?: MiniCogRaw; d
   const total = v.recalledWords + v.clockScore
   return (
     <div>
-      <p className="muted small">Score entry only: administer the official Mini-Cog separately using its standardized instructions. Recall is 0–3 and the clock is 0 (abnormal) or 2 (normal), total 0–5. Select both scores explicitly. This app does not validate the administration.</p>
+      <p className="muted small">Enter scores after administering the Mini-Cog. Select recall (0–3) and clock drawing (0 or 2) to record the total (0–5).</p>
       <div>
         <label htmlFor="minicog-list">Word list version</label>
         <select id="minicog-list" value={v.wordList} onChange={(e) => setV({ ...v, wordList: e.target.value as 'A' | 'B' })}>
@@ -501,7 +501,7 @@ export default function CognitionPage() {
           {scored.fluency && <><Stat label="Phonemic fluency" value={String(scored.fluency.phonemicWords ?? '–')} /><Stat label="Semantic fluency" value={String(scored.fluency.semanticWords ?? '–')} tone={scored.fluency.semanticUnder15Impaired ? 'warn' : undefined} /></>}
           {scored.digitSpan && <><Stat label="Digit span fwd" value={String(scored.digitSpan.forward ?? '–')} /><Stat label="Digit span bwd" value={String(scored.digitSpan.backward ?? '–')} /></>}
           {scored.scales && <>{scored.scales.mmse != null && <Stat label="MMSE" value={String(scored.scales.mmse)} tone={scored.scales.mmseUnder24 ? 'warn' : undefined} />}{scored.scales.moca != null && <Stat label="MoCA" value={String(scored.scales.moca)} tone={scored.scales.mocaUnder26 ? 'warn' : undefined} />}{scored.scales.fab != null && <Stat label="FAB" value={String(scored.scales.fab)} />}{scored.scales.inphgsCognition != null && <Stat label="iNPHGS cognition" value={String(scored.scales.inphgsCognition)} unit="/4" />}{scored.scales.inphgsTotal != null && <Stat label="iNPHGS total" value={String(scored.scales.inphgsTotal)} unit="/12" />}</>}
-          {session.ad8 && <Stat label="Adapted symptom checklist" value={String(session.ad8.score)} unit="/8 · not validated AD8" />}
+          {session.ad8 && <Stat label="Adapted symptom checklist" value={String(session.ad8.score)} unit="/8" />}
           {session.miniCog && <Stat label="Mini Cog" value={miniCogDisplay(session.miniCog)} />}
         </div>
         {runConditions.length > 0 && <p className="muted small">Run conditions — {runConditions.join(' · ')}</p>}
@@ -518,7 +518,7 @@ export default function CognitionPage() {
           return (
           <tr key={h.id}>
             <td><b>{phaseLabel(h.phase)}</b><br /><span className="muted small">{dateStr(h.createdAt)}</span></td>
-            <td className="small">{Object.keys(h.payload.raw).join(', ')}<br /><span className="muted">Stroop {fmt(h.payload.scored.stroop?.medianRtIncongruentMs as number, 0)} ms · TMT-B {fmt(h.payload.scored.tmt?.tmtBS as number, 0)} s · 1-back d′ {fmt(h.payload.scored.oneBack?.dPrime as number, 2)}{h.payload.raw.ad8 ? ` · Adapted checklist ${h.payload.raw.ad8.score}/8 (not validated AD8)` : ''}{h.payload.raw.miniCog ? ` · Mini Cog ${miniCogDisplay(h.payload.raw.miniCog)}` : ''}{conditions.length ? <><br />{conditions.join(' · ')}</> : ''}</span></td>
+            <td className="small">{Object.keys(h.payload.raw).join(', ')}<br /><span className="muted">Stroop {fmt(h.payload.scored.stroop?.medianRtIncongruentMs as number, 0)} ms · TMT-B {fmt(h.payload.scored.tmt?.tmtBS as number, 0)} s · 1-back d′ {fmt(h.payload.scored.oneBack?.dPrime as number, 2)}{h.payload.raw.ad8 ? ` · Caregiver checklist ${h.payload.raw.ad8.score}/8` : ''}{h.payload.raw.miniCog ? ` · Mini Cog ${miniCogDisplay(h.payload.raw.miniCog)}` : ''}{conditions.length ? <><br />{conditions.join(' · ')}</> : ''}</span></td>
             <td><button className="secondary" onClick={() => { if (confirm('Delete record?')) void deleteRecord(h.id!).then(loadHistory) }}>✕</button></td>
           </tr>
         )})}</tbody></table>

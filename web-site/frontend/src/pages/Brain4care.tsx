@@ -161,7 +161,10 @@ export default function Brain4carePage() {
       </Card>
 
       {pdf && pdfScope === scope && <Card title={`PDF report${pdf.filename ? ` · ${pdf.filename}` : ''}`}>
-        <p className="muted small">Extraction method: {pdf.method === 'local' ? 'on-device PDF text' : pdf.method === 'llm' ? 'LLM (gateway)' : pdf.method === 'regex' ? 'regex fallback (LLM unavailable)' : 'none'}. {pdf.summary}</p>
+        <p className="muted small">{pdf.method === 'local' ? 'Read on this device' : 'Read on the analysis server'}. Review each position before saving.</p>
+        {pdf.method === 'local' && pdf.summary.startsWith('Conflicting rows')
+          ? <Alert tone="warn">{pdf.summary}</Alert>
+          : pdf.summary && <details><summary>Reading details</summary><p className="muted small">{pdf.summary}</p></details>}
         {pdf.positions.length === 0 && <Alert>No position values found in the PDF. Check that the report contains the P2/P1 values (scanned images without a text layer are not readable).</Alert>}
         {pdf.positions.length > 0 && <table><thead><tr><th>Position</th><th>P2/P1</th><th>TTP</th><th>HR</th><th>Duration</th><th>Compliance</th><th></th></tr></thead><tbody>
           {pdf.positions.map((row) => <tr key={row.position}>
