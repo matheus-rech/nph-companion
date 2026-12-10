@@ -24,6 +24,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with: { path: nph-app/frontend/dist }
   deploy:
+    # Pages is optional; the live site is deployed separately.
+    if: ${{ vars.NPH_DEPLOY_GITHUB_PAGES == 'true' }}
     needs: build
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: "${{ steps.deployment.outputs.page_url }}" }
