@@ -1,6 +1,6 @@
 # NPH Companion: Bertani manuscript conformance
 
-Basis: Raphael Bertani, *NPH Companion: Design of a Smartphone Based Triage Pathway for Idiopathic Normal Pressure Hydrocephalus in Senior Living Facilities*, supplied seven-page design/protocol draft, not a clinical validation report. The manuscript is intentionally not distributed with the source. This audit preserves the existing case schema, phase labels and scoring rules.
+Basis: Raphael Bertani, *NPH Companion: Design of a Smartphone Based Triage Pathway for Idiopathic Normal Pressure Hydrocephalus in Senior Living Facilities*, supplied seven-page protocol draft. The manuscript is intentionally not distributed with the source. This audit preserves the existing case schema, phase labels and scoring rules.
 
 | Draft requirement | Current software | Limit or verification |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Basis: Raphael Bertani, *NPH Companion: Design of a Smartphone Based Triage Path
 | Short screening and gated tap-test cognitive battery (lines 64–66) | Screening tools and separate tap-test phase | Verify exact routine duration in representative users; applicable instrument use terms remain a separate task. |
 | DICOM and ventricular/sulcal features (Table 1) | Uncompressed DICOM viewer, calibrated/manual fields, optional analysis-server features | Compressed DICOM and full automated imaging need a configured server. Automated clinical segmentation and fidelity are not established by browser tests. |
 | Standardized tap test and before/after change (Table 1) | Dedicated procedure record, paired gait and supporting metrics | Missing measurements are not a negative response; clinical procedure is not performed by software. |
-| Decision and one specialist PDF (Table 1) | Review screen, composite report, browser Print / PDF and JSON export | Not autonomous diagnosis or a referral message; output is a local copy for review. |
+| Decision and one specialist PDF (Table 1) | Review screen, composite report, browser Print / PDF and JSON export | The exported copy is for specialist review; it is not sent automatically. |
 | 28-day pathway target (lines 67–69) | Journey tracks screening to specialist date and now explicitly displays target status | A synthetic case is not evidence of a real waiting time or target attainment. |
 | Ten synthetic cases; T3 incontinence regression (lines 70–73) | Scoring tests and four selectable sample cases in current web release | Four UI samples are not the ten original cases. No claim that all original case files were recovered. |
 | Prospective STARD validation (lines 74–82) | No clinical outcome claimed by the development run | Sensitivity, specificity, predictive values, referral yield and clinical wait time need independently adjudicated patient-level study data; no clinical data used or bundled. |

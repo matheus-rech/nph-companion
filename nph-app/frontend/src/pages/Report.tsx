@@ -146,7 +146,7 @@ export default function ReportPage() {
   return (
     <>
       <Card title={`Triage · ${patient.code}`}>
-        <p className="muted small">Triage: brain4care compliance band (green / yellow / red) × the three symptom axes at the first visit. This is a triage signal, not a diagnosis — the tap test is not required for it.</p>
+        <p className="muted small">Triage: brain4care compliance band (green / yellow / red) × the three symptom axes at the first visit. Review the combined findings at the first visit; a tap test is not required for this screening step.</p>
         <div className="grid3">
           <Stat label="brain4care band" value={bandInfo?.label ?? 'no reading yet'} tone={bandInfo?.tone} />
           <Stat label="Gait (TUG)" value={gaitSym === null ? null : gaitSym ? 'symptoms' : 'no symptoms'} tone={gaitSym === null ? undefined : gaitSym ? 'bad' : 'good'} />

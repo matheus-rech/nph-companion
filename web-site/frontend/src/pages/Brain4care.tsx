@@ -217,7 +217,7 @@ export default function Brain4carePage() {
       </Card>}
 
       <Card title="Reference">
-        <Ref>Paper triage thresholds: green ≤1.2; red ≥1.4. Values between these are not classified by the paper and require review. These bands do not diagnose or exclude iNPH. iNPH tap test study (Vilela et al. 2023, Neuropsychiatr Dis Treat, 28 patients, 5 min lying/sitting/standing before and after 50 mL LP): tap test positive group had median P2/P1 &gt; 1.0, with the clearest separation lying. Brasil et al. 2025 (Neurocrit Care, 124 patients): P2/P1 0.8 sensitivity 92%, 1.4 specificity 90%; TTP 0.3 specificity 92% for intracranial hypertension. Pulse morphology classes 1-4 follow Brasil/Frigieri. Sensor: brain4care (Frigieri 2018 patents; Brasil 2021 Neurocrit Care validation against invasive ICP). Compliance and retinal biomarkers in iNPH: 2025 reviews.</Ref>
+        <Ref>Paper triage thresholds: green ≤1.2; red ≥1.4. Values between these are not classified by the paper and require review. Review the bands alongside symptoms, imaging and the tap-test findings when available. iNPH tap test study (Vilela et al. 2023, Neuropsychiatr Dis Treat, 28 patients, 5 min lying/sitting/standing before and after 50 mL LP): tap test positive group had median P2/P1 &gt; 1.0, with the clearest separation lying. Brasil et al. 2025 (Neurocrit Care, 124 patients): P2/P1 0.8 sensitivity 92%, 1.4 specificity 90%; TTP 0.3 specificity 92% for intracranial hypertension. Pulse morphology classes 1-4 follow Brasil/Frigieri. Sensor: brain4care (Frigieri 2018 patents; Brasil 2021 Neurocrit Care validation against invasive ICP). Compliance and retinal biomarkers in iNPH: 2025 reviews.</Ref>
       </Card>
     </>
   )

@@ -1,4 +1,4 @@
-// Research-prototype reporting. Paper thresholds prompt investigation, never diagnosis/exclusion.
+// Screening bands from the Bertani protocol.
 export type Band = 'green' | 'red' | 'unclassified' | null
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 export function screeningIcp(records: {phase:string;payload:{p2p1?:number|null}}[]): {ratio:number|null;band:Band} {
@@ -25,7 +25,7 @@ export function urinaryChange(a:UrinaryFields,b:UrinaryFields):boolean|null {
   return pairs.length ? pairs.some(k => b[k]! < a[k]!) : null
 }
 export function screeningAdvice(b:Band,s:(boolean|null)[]) {
-  if (b === 'red') return {text:'Further investigation flagged',detail:'The highest screening P2/P1 is ≥1.4. Arrange clinician review for further investigation; this is not a diagnosis.'}
+  if (b === 'red') return {text:'Further investigation flagged',detail:'The highest screening P2/P1 is ≥1.4. Review the recorded symptoms and arrange specialist assessment.'}
   if (s.some(v => v === true)) return {text:'Clinical review of symptoms',detail:'Symptoms or a positive screen are recorded. A green or intermediate waveform reading must not be used to exclude further clinical evaluation.'}
   if (b === null || s.some(v => v === null)) return {text:'Incomplete screening — clinician review needed',detail:'Missing measurements are not normal findings. Complete the assessment; the app cannot exclude iNPH.'}
   if (b === 'unclassified') return {text:'Unclassified interval — clinician review',detail:'P2/P1 is above 1.2 and below 1.4. The supplied paper does not define a referral rule for this interval.'}

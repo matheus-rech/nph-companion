@@ -201,7 +201,7 @@ no host (fonte da verdade: `/root/fleet-guards/bridges.desejadas.conf`, linha
      SDK docker, mesmo Dockerfile. Público + senha: middleware opt-in `NPH_REVIEW_PASSWORD`
      (HTTP Basic, usuário `reviewer`; `/api/health` fica aberto para o healthcheck). Em produção
      a variável fica vazia e nada muda. Paridade com produção: `NPH_LITELLM_URL=https://router.huggingface.co`
-     e `NPH_LITELLM_MODEL=Qwen/Qwen3-8B` (router OpenAI-compatível do HF; o mais próximo do
+     e `NPH_LITELLM_MODEL=Qwen/Qwen3-8B` (endpoint Chat Completions do HF; o mais próximo do
      `airouter/Qwen3.8`), `NPH_LITELLM_KEY` = token HF com permissão de inferência (secret do Space).
      `/api/health` agora expõe `llm.{url,model,key_configured}` e `review_gate` (nunca a chave).
      `llm_extract` descarta blocos `<think>…</think>` de modelos de raciocínio antes de procurar o

@@ -27,8 +27,7 @@ from ..services import jev
 
 router = APIRouter(prefix="/api/decision", tags=["decision"])
 
-DISCLAIMER = ("Decision support for the NPH workflow — not a diagnosis. "
-              "The final judgment belongs to the treating clinician.")
+REVIEW_CONTEXT = "Review the supporting findings alongside the clinical assessment."
 
 SETTINGS_PATH = Path(os.environ.get("NPH_DATA_DIR", "/data")) / "jev_settings.json"
 
@@ -134,7 +133,7 @@ def status() -> dict:
         "key_source": jev.key_source(),
         "key_tail": jev.key_tail(),
         "model": jev.MODEL,
-        "disclaimer": DISCLAIMER,
+        "disclaimer": REVIEW_CONTEXT,
     }
 
 
@@ -310,5 +309,5 @@ def decide(body: DecisionRequest, session: Session = Depends(get_session)):
         "usage": out.get("usage"),
         "state_used": state,
         "generated_at": datetime.utcnow().isoformat(timespec="seconds") + "Z",
-        "disclaimer": DISCLAIMER,
+        "disclaimer": REVIEW_CONTEXT,
     }

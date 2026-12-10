@@ -25,13 +25,13 @@ export interface IcpResult {
   filtered: { t: number[]; amp: number[] }
 }
 
-// Paper-specified triage bands, not a diagnostic/compliance validation.
+// Screening bands from the Bertani protocol.
 export function interpret(p2p1: number | null, ttp: number | null): [string, IcpResult['complianceStatus']] {
   if (p2p1 === null || !Number.isFinite(p2p1) || p2p1 <= 0) return ['Missing or invalid P2/P1 ratio. Enter a finite positive value.', 'indeterminate']
   if (ttp !== null && (!Number.isFinite(ttp) || ttp < 0 || ttp > 1)) return ['Invalid normalised time to peak: use a value from 0 to 1.', 'indeterminate']
-  if (p2p1 <= P2P1_NORMAL_MAX) return ['Green screening band (P2/P1 ≤ 1.2). This does not rule out iNPH; assess symptoms and seek specialist review when clinically indicated.', 'preserved']
-  if (p2p1 < P2P1_HIGH) return ['Intermediate / unclassified by the paper (1.2 < P2/P1 < 1.4). Review measurement quality and clinical findings; no diagnostic conclusion.', 'borderline']
-  return ['Red screening band (P2/P1 ≥ 1.4): prompts further investigation, not an iNPH diagnosis.', 'reduced']
+  if (p2p1 <= P2P1_NORMAL_MAX) return ['Green screening band (P2/P1 ≤ 1.2). Assess symptoms and seek specialist review when clinically indicated.', 'preserved']
+  if (p2p1 < P2P1_HIGH) return ['Intermediate / unclassified by the paper (1.2 < P2/P1 < 1.4). Review measurement quality and clinical findings.', 'borderline']
+  return ['Red screening band (P2/P1 ≥ 1.4): prioritize further assessment.', 'reduced']
 }
 
 export function parseDecimalInput(value: string): number | null {
