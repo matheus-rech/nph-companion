@@ -153,7 +153,7 @@ export default function PatientsPage() {
       </Card>
 
       <Card title="About">
-        <p className="muted small">NPH Companion tracks the triad of normal pressure hydrocephalus over the tap test and shunt pathway: gait (instrumented Timed Up and Go with the phone in the front trouser pocket), cognition (executive and psychomotor battery sensitive to CSF drainage), imaging (Evans index, callosal angle, DESH signs, machine learning likelihood) and intracranial compliance (brain4care P2/P1 and time to peak). It is a research and decision support tool, not a medical device.</p>
+        <p className="muted small">NPH Companion tracks the triad of normal pressure hydrocephalus over the tap test and shunt pathway: gait (instrumented Timed Up and Go with the phone in the front trouser pocket), cognition (executive and psychomotor battery sensitive to CSF drainage), imaging (Evans index, callosal angle, DESH signs, machine learning likelihood) and intracranial compliance (brain4care P2/P1 and time to peak).</p>
       </Card>
     </>
   )

@@ -14,7 +14,7 @@ whole tap test / shunt pathway in one place:
 | **Report** | Composite per patient: supporting findings checklist, tap test responses, imaging likelihood, compliance; print to PDF, JSON export. | on the phone |
 
 Everything is stored on the device (IndexedDB) under a pseudonymous patient code; the server is only needed for
-imaging machine learning and optional central storage. **Research / decision support tool, not a medical device.**
+imaging machine learning and optional central storage.
 
 ## Layout
 

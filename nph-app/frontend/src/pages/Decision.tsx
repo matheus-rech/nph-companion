@@ -160,8 +160,7 @@ export default function DecisionPage() {
       <Card title="Clinical decision (Jev)">
         <p className="muted small">
           Combines this patient's stored assessments (gait TUG, urinary, cognition, imaging, ICP) with the note below
-          and asks the Jev model for typed judgments with probabilities. Decision support only — it never
-          replaces the clinician.
+          and summarizes the findings for clinician review.
         </p>
         {!apiOnline && <Alert>API offline — Jev runs on the analysis server. Connect it in the Patients tab.</Alert>}
         {apiOnline && status && !configured && (
@@ -246,7 +245,7 @@ export default function DecisionPage() {
           <Alert tone={urgent !== undefined && urgent >= 0.6 ? 'bad' : 'info'}>
             {urgent !== undefined && urgent >= 0.6
               ? 'Jev flagged this record for urgent clinical review — check the underlying data yourself before acting.'
-              : `Judged from ${nRecords} stored record${nRecords === 1 ? '' : 's'}${result.state_used.clinician_note ? ' + clinician note' : ''}. ${result.disclaimer}`}
+              : `Judged from ${nRecords} stored record${nRecords === 1 ? '' : 's'}${result.state_used.clinician_note ? ' + clinician note' : ''}.`}
           </Alert>
           <div className="muted small" style={{ marginTop: 6 }}>
             {result.generated_at}{result.usage ? ` · ${result.usage.input_tokens} in / ${result.usage.output_tokens} out tokens` : ''}
@@ -259,7 +258,7 @@ export default function DecisionPage() {
           Jev is TypeSafe's System One model: it returns a typed answer plus a probability distribution,
           not a free-text opinion. "Likely shunt responder" means the stored evidence converges the way it
           does in classic NPH (gait + urinary + cognitive improvement after CSF removal, supportive imaging) —
-          it is a triage signal to order or confirm the next step, not a shunt prescription. Probabilities near
+          use it to prioritize specialist review. Probabilities near
           0.5 mean the model genuinely cannot tell from the data provided; add records or a note and ask again.
         </Ref>
       </Card>
